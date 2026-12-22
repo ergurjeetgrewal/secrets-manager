@@ -1,0 +1,44 @@
+# Local data services for secrets-manager development.
+# Apps (API) typically run on the host against these ports.
+#
+# Usage (from repo root):
+#   docker compose -f infra/docker-compose.yml up -d
+#   docker compose -f infra/docker-compose.yml down
+#
+# Ports (host → container):
+#   Postgres  5432 → 5432
+#   Redis     6379 → 6379
+# Remap the left-hand side if another stack already binds those ports.
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: secrets
+      POSTGRES_PASSWORD: secrets
+      POSTGRES_DB: secrets_manager
+    ports:
+      - "5432:5432"
+    volumes:
+      - secrets_manager_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secrets -d secrets_manager"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - secrets_manager_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  secrets_manager_pg:
+  secrets_manager_redis:
