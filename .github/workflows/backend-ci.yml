@@ -1,0 +1,83 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main-dev]
+    paths:
+      - "backend/**"
+      - "infra/**"
+      - "openapi/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main-dev]
+    paths:
+      - "backend/**"
+      - "infra/**"
+      - "openapi/**"
+      - ".github/workflows/backend-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: secrets
+          POSTGRES_PASSWORD: secrets
+          POSTGRES_DB: secrets_manager
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U secrets -d secrets_manager"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://secrets:secrets@127.0.0.1:5432/secrets_manager
+      REDIS_URL: redis://127.0.0.1:6379/1
+      SM_DEBUG: "true"
+      SM_BOOTSTRAP_ADMIN_TOKEN: ci-bootstrap-token
+      SM_BOOTSTRAP_FIRM_SLUG: default
+      SM_BOOTSTRAP_FIRM_NAME: CI Firm
+      SM_LOCAL_KEK_BASE64: dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQ=
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run migrations
+        run: alembic upgrade head
+
+      - name: Run pytest
+        run: pytest -q
+
+      - name: Check OpenAPI export (if present)
+        run: |
+          if [ -f ../openapi/openapi.yaml ]; then
+            python -c "import yaml; yaml.safe_load(open('../openapi/openapi.yaml'))"
+          fi
