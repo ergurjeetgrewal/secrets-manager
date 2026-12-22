@@ -25,8 +25,11 @@ class _TestClientTransport(httpx.BaseTransport):
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
-        if request.url.query:
-            path = f"{path}?{request.url.query}"
+        query = request.url.query
+        if isinstance(query, (bytes, bytearray)):
+            query = query.decode("utf-8")
+        if query:
+            path = f"{path}?{query}"
         headers = {k: v for k, v in request.headers.items() if k.lower() != "host"}
         r = self._tc.request(
             request.method,
