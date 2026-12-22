@@ -6,6 +6,8 @@ import httpx
 
 
 class ApiError(Exception):
+    """Raised when the API returns a Prosbro envelope with status >= 400."""
+
     def __init__(self, status: int, message: str, data: Any = None) -> None:
         super().__init__(f"{status}: {message}")
         self.status = status
@@ -13,7 +15,14 @@ class ApiError(Exception):
         self.data = data
 
 
+def _param_path(name: str) -> str:
+    """Normalize parameter name to the API path segment (leading slash required in store)."""
+    return name if name.startswith("/") else f"/{name}"
+
+
 class Client:
+    """Native secrets-manager HTTP client (Bearer token + Prosbro envelope)."""
+
     def __init__(
         self,
         *,
@@ -25,14 +34,19 @@ class Client:
         self._base_url = base_url.rstrip("/")
         self._client = httpx.Client(
             base_url=self._base_url,
-            headers={"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
             timeout=timeout,
             transport=transport,
         )
-        self.secrets = _SecretsAPI(self)
-        self.parameters = _ParametersAPI(self)
+        self.secrets = SecretsAPI(self)
+        self.parameters = ParametersAPI(self)
+        self.firms = FirmsAPI(self)
 
     def close(self) -> None:
+        # httpx ASGITransport (used in tests) only exposes aclose(); tolerate that.
+        transport = getattr(self._client, "_transport", None)
+        if transport is not None and not hasattr(transport, "close"):
+            return
         self._client.close()
 
     def __enter__(self) -> Client:
@@ -47,6 +61,8 @@ class Client:
             body = resp.json()
         except Exception as exc:  # noqa: BLE001
             raise ApiError(resp.status_code, resp.text or "Non-JSON response") from exc
+        if not isinstance(body, dict) or "status" not in body:
+            raise ApiError(resp.status_code, "Response missing Prosbro envelope", body)
         status = int(body.get("status", resp.status_code))
         message = str(body.get("message", ""))
         data = body.get("data")
@@ -57,8 +73,19 @@ class Client:
     def health(self) -> dict[str, Any]:
         return self._request("GET", "/health")
 
+    def ready(self) -> dict[str, Any]:
+        return self._request("GET", "/health/ready")
 
-class _SecretsAPI:
+
+class FirmsAPI:
+    def __init__(self, client: Client) -> None:
+        self._c = client
+
+    def me(self) -> dict[str, Any]:
+        return self._c._request("GET", "/api/v1/firms/me")
+
+
+class SecretsAPI:
     def __init__(self, client: Client) -> None:
         self._c = client
 
@@ -69,7 +96,16 @@ class _SecretsAPI:
             json={"name": name, "secret_string": secret_string, "description": description},
         )
 
-    def get(self, name: str, *, stage: str | None = None, version: int | None = None) -> str:
+    def describe(self, name: str) -> dict:
+        return self._c._request("GET", f"/api/v1/secrets/{name}")
+
+    def get(
+        self,
+        name: str,
+        *,
+        stage: str | None = None,
+        version: int | None = None,
+    ) -> str:
         params: dict[str, Any] = {"with_value": True}
         if stage:
             params["stage"] = stage
@@ -92,7 +128,7 @@ class _SecretsAPI:
         self._c._request("DELETE", f"/api/v1/secrets/{name}")
 
 
-class _ParametersAPI:
+class ParametersAPI:
     def __init__(self, client: Client) -> None:
         self._c = client
 
@@ -109,7 +145,7 @@ class _ParametersAPI:
             "PUT",
             "/api/v1/parameters",
             json={
-                "name": name,
+                "name": _param_path(name),
                 "value": value,
                 "type": type,
                 "overwrite": overwrite,
@@ -118,8 +154,7 @@ class _ParametersAPI:
         )
 
     def get(self, name: str, *, decrypt: bool = False) -> str | None:
-        path = name if name.startswith("/") else f"/{name}"
-        # API path omits leading slash in the route segment
+        path = _param_path(name)
         data = self._c._request(
             "GET",
             f"/api/v1/parameters{path}",
@@ -134,5 +169,5 @@ class _ParametersAPI:
         return self._c._request("GET", "/api/v1/parameters", params=params)
 
     def delete(self, name: str) -> None:
-        path = name if name.startswith("/") else f"/{name}"
+        path = _param_path(name)
         self._c._request("DELETE", f"/api/v1/parameters{path}")
