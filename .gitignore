@@ -31,6 +31,16 @@ node_modules/
 out/
 .turbo/
 *.tsbuildinfo
+sdks/typescript/dist/
+
+# Java / Maven
+sdks/java/.m2/
+sdks/java/target/
+**/target/
+
+# .NET
+**/bin/
+**/obj/
 
 # IDE / OS
 .idea/

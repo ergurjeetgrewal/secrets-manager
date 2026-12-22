@@ -12,7 +12,8 @@ Open-source **Secrets Manager** and **Parameter Store** — self-hostable API fi
 | Architecture docs | In [`docs/architecture/`](docs/architecture/) |
 | `infra/` Postgres 16 + Redis 7 | Done |
 | Backend FastAPI + OpenAPI/Swagger | Done (native API) |
-| SDKs / CLI / frontend | After API hardening |
+| SDKs (Python, TypeScript, Go, .NET, Java) | Done — see [`sdks/`](sdks/) |
+| CLI / frontend | Later |
 
 ## Quick start (local)
 
