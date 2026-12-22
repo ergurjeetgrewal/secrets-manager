@@ -5,6 +5,7 @@ on:
     branches: [main-dev]
     paths:
       - "backend/**"
+      - "sdks/python/**"
       - "infra/**"
       - "openapi/**"
       - ".github/workflows/backend-ci.yml"
@@ -12,6 +13,7 @@ on:
     branches: [main-dev]
     paths:
       - "backend/**"
+      - "sdks/python/**"
       - "infra/**"
       - "openapi/**"
       - ".github/workflows/backend-ci.yml"
