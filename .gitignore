@@ -5,7 +5,9 @@
 *.pem
 *.key
 creds/
-secrets/
+# Local credential dumps only (not backend/sm/secrets/)
+/secrets/
+**/local-secrets/
 
 # Python
 .venv/

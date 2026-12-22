@@ -34,15 +34,18 @@ secrets_manager/                      # repo root
 │   ├── <project_package>/            # settings, urls/main, celery/worker, secrets_loader
 │   ├── tenancy/                      # Firm model, middleware, firm-scoped queryset
 │   ├── authentication/               # login/JWT or token auth APIs
-│   ├── secrets/                      # secret resources
-│   ├── parameters/                   # parameter store resources
-│   ├── audit/
-│   ├── crypto/                       # envelope encryption + KmsProvider
-│   ├── aws_compat/                   # narrow boto3 Secrets Manager door
-│   ├── docker/
+│   ├── sm/                           # FastAPI project package (settings, main, deps)
+│   │   ├── tenancy/                  # Firm model, firm_query helpers
+│   │   ├── authentication/           # hashed API tokens + bootstrap
+│   │   ├── secrets/                  # secret resources (sm.secrets — not stdlib)
+│   │   ├── parameters/               # parameter store resources
+│   │   ├── audit/
+│   │   └── crypto/                   # envelope encryption + KmsProvider
+│   ├── aws_compat/                   # narrow boto3 Secrets Manager door (later)
+│   ├── alembic/
 │   ├── scripts/
-│   ├── tests/ or per-app tests
-│   ├── Dockerfile
+│   ├── tests/
+│   ├── Dockerfile                    # optional / later
 │   └── .env.example
 ├── frontend/
 │   └── console/                      # Next.js admin (Prosbro contractor-ui analogue)

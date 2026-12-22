@@ -15,12 +15,25 @@ feature / fork branch  →  PR  →  main-dev  →  PR  →  main
 
 ## Setup
 
-Details will grow as the backend lands. For now:
-
 ```bash
 git clone https://github.com/ergurjeetgrewal/secrets-manager.git
 cd secrets-manager
 git checkout main-dev
+
+docker compose -f infra/docker-compose.yml up -d
+cp .env.example .env   # set SM_LOCAL_KEK_BASE64 + SM_BOOTSTRAP_ADMIN_TOKEN
+
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+alembic upgrade head
+uvicorn sm.main:app --reload --port 8000
+```
+
+Run tests from `backend/`:
+
+```bash
+pytest
 ```
 
 Architecture notes live under [`docs/architecture/`](docs/architecture/).
@@ -55,8 +68,9 @@ docs/             # Architecture and guides
 | Layer | Name |
 |-------|------|
 | GitHub repo | `secrets-manager` |
-| Published packages | TBD per language under `sdks/` |
-| Env prefix | TBD (documented when backend lands) |
+| Python API package | `sm` (install: `secrets-manager-api`) |
+| Published SDKs | TBD per language under `sdks/` |
+| Env prefix | `SM_*` (plus `DATABASE_URL` / `REDIS_URL`) |
 
 ## Publish (maintainers)
 

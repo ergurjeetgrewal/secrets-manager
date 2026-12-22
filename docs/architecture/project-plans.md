@@ -18,16 +18,23 @@ Companion to [folder-design.md](./folder-design.md). This file is the working pl
 | Delivery order | **Backend + Swagger/OpenAPI first**; exercise everything via API; **frontend after** API is solid |
 | Reference codebase | Mirror patterns from `/home/gurjeet/projects/Prosbro` (layout, tenancy, Redis split, Next BFF auth) |
 
-## Still open (need from you)
+## Locked (implementation)
+
+| Topic | Decision |
+|-------|----------|
+| **Backend framework** | **FastAPI** under `backend/` (`sm` package) |
+| **API response shape** | Prosbro envelope `{ status, message, data }` on all native responses |
+| **Git remote** | https://github.com/ergurjeetgrewal/secrets-manager |
+| **Env prefix** | `SM_*` |
+
+## Still open
 
 | Topic | Why |
 |-------|-----|
-| **Public product / PyPI package name** | e.g. `secrets-manager`, `firmsecrets`, brand name — drives package paths and README |
-| **Backend framework** | Prosbro is **Django + DRF**; we earlier said **FastAPI**. Copying Prosbro folders is easy either way — but domain app layout vs FastAPI routers differs. Pick one. |
-| **API response shape** | Prosbro uses `{ status, message, data }`. Swagger-first REST often uses raw resources + HTTP codes. Prefer Prosbro envelope for familiarity, or classic OpenAPI resources? |
-| **Git remote / org** | Where repos and package namespaces live (GitHub org name for CI + PyPI ownership) |
+| **Public product / PyPI SDK name** | Brand for `sdks/python` publish |
+| **Hosted product name** | Marketing / console branding |
 
-Dedicated multi-DB flag stays designed but **out of v1 build**.
+Dedicated multi-DB flag stays designed but **out of v1 build**. Layout uses `backend/` / `infra/` / `sdks/` (not `apps/*`).
 
 ---
 

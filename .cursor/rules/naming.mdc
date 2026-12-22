@@ -11,8 +11,11 @@ Keep these distinct; do not “unify” them without an explicit rename project:
 |-------|------|
 | GitHub repo | `secrets-manager` |
 | Local workspace | `secrets_manager` |
-| Published packages | TBD under `sdks/` |
-| Env prefix | TBD when backend lands |
+| Python API import | `sm` |
+| Python API dist name | `secrets-manager-api` |
+| Published SDKs | TBD under `sdks/` |
+| Env prefix | `SM_*` (+ `DATABASE_URL` / `REDIS_URL`) |
 
 - LICENSE / author strings should say **secrets-manager contributors** until a brand rename.
 - User-facing docs should use the GitHub / package public name, not internal folder nicknames.
+- Domain package for secrets lives at `sm.secrets` (avoid a top-level `secrets` package — clashes with the stdlib).
