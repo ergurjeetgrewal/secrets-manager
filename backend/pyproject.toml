@@ -28,6 +28,7 @@ dev = [
   "pytest-cov>=6.0.0",
   "httpx>=0.28.0",
   "ruff>=0.8.0",
+  # Live SDK tests import sibling package from sdks/python via sys.path
 ]
 
 [tool.hatch.build.targets.wheel]
