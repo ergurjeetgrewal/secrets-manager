@@ -1,0 +1,18 @@
+---
+description: Distribution vs import package naming
+alwaysApply: true
+---
+
+# Naming
+
+Keep these distinct; do not “unify” them without an explicit rename project:
+
+| Layer | Name |
+|-------|------|
+| GitHub repo | `secrets-manager` |
+| Local workspace | `secrets_manager` |
+| Published packages | TBD under `sdks/` |
+| Env prefix | TBD when backend lands |
+
+- LICENSE / author strings should say **secrets-manager contributors** until a brand rename.
+- User-facing docs should use the GitHub / package public name, not internal folder nicknames.
